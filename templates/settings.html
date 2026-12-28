@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Appearance Preferences | SmartDLP{% endblock %}
+{% block page_heading %}Workspace Preferences{% endblock %}
+{% block content %}
+<div class="mb-4"><div class="eyebrow">Personalisation</div><h2 class="fw-bold mt-1">Appearance & Theme</h2><p class="muted">Choose a workspace appearance. Your preference is saved to your user profile and applies the next time you sign in.</p></div>
+<div class="row g-3">
+  {% for key,label,description,swatches in [
+    ('corporate','Corporate Blue','A polished enterprise blue theme for everyday operations.',['#3268d8','#f3f6fb','#101d33']),
+    ('midnight','Midnight','A dark, low-glare workspace for extended monitoring sessions.',['#8caeff','#101827','#0b1423']),
+    ('forest','Forest','A calm green enterprise palette.',['#23866a','#f1f7f4','#102b25']),
+    ('light','Slate Light','A neutral, minimal interface with subtle contrast.',['#52647e','#f6f7f9','#202b3a'])
+  ] %}
+  <div class="col-md-6 col-xl-3"><div class="card p-3 h-100 {% if selected_theme==key %}border border-2{% endif %}" style="{% if selected_theme==key %}border-color:var(--accent)!important{% endif %}">
+    <div class="d-flex gap-2 mb-3">{% for swatch in swatches %}<span style="display:inline-block;width:28px;height:28px;border-radius:8px;background:{{swatch}};border:1px solid rgba(0,0,0,.08)"></span>{% endfor %}</div>
+    <h5 class="fw-bold">{{label}}</h5><p class="muted small flex-grow-1">{{description}}</p>
+    {% if selected_theme==key %}<span class="badge text-bg-success align-self-start">Currently selected</span>{% else %}
+    <form method="post"><input type="hidden" name="theme" value="{{key}}"><button class="btn btn-outline-primary w-100">Apply theme</button></form>{% endif %}
+  </div></div>
+  {% endfor %}
+</div>
+<div class="card p-4 mt-4"><h5 class="fw-bold">Company workspace standards</h5><p class="muted mb-2">The application uses role-based navigation, server-side authorization checks, auditable administrative changes and a consistent workspace layout.</p><ul class="mb-0"><li>Only administrators can manage DLP policy thresholds and resolve incidents.</li><li>Employee and payroll access is restricted by assigned role.</li><li>Security actions are written to the audit trail.</li><li>Theme preference is personal and does not change security permissions.</li></ul></div>
+{% endblock %}

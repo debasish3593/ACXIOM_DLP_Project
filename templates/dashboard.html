@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block page_heading %}Security overview{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+ <p class="muted mb-0">{{'Organisation' if current_user.role=='Admin' else 'Your'}} activity, last {{days}} days. Includes demonstration data if seeded.</p>
+ <div class="btn-group">{% for d in (7,30) %}<a class="btn btn-sm btn-{{'primary' if d==days else 'outline-primary'}}" href="?days={{d}}">{{d}} days</a>{% endfor %}</div>
+</div>
+<div class="row g-3 mb-3">{% for k,v in data.totals.items() if current_user.role=='Admin' or k not in ('Incidents','Critical') %}
+ <div class="col-6 col-lg"><div class="card p-3 h-100"><div class="muted small">{{k}}</div><div class="fs-2 fw-bold">{{v}}</div></div></div>{% endfor %}
+ {% for k,v in extra.items() %}<div class="col-6 col-lg"><div class="card p-3 h-100"><div class="muted small">{{k}}</div><div class="fs-2 fw-bold">{{v}}</div></div></div>{% endfor %}
+</div>
+<div class="row g-3">
+ {% for id,title,w in [('trend','Allowed and blocked exports',12),('severity','Incidents by severity',4),('reports','Most exported reports (all attempts)',4),('users','Top users by attempts',4)] if current_user.role=='Admin' or id in ('trend','reports') %}
+ <div class="col-lg-{{w}}"><div class="card p-3 h-100"><h6 class="fw-bold">{{title}}</h6><div style="height:260px"><canvas id="{{id}}" aria-label="{{title}}" role="img"></canvas></div></div></div>{% endfor %}
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const d={{data|tojson}},css=getComputedStyle(document.documentElement),v=n=>css.getPropertyValue(n).trim();
+Chart.defaults.color=v('--muted');Chart.defaults.borderColor=v('--line');
+function draw(id,type,labels,sets,extra={}){const el=document.getElementById(id);if(el)new Chart(el,{type,data:{labels,datasets:sets},options:{maintainAspectRatio:false,...extra}})}
+draw('trend','bar',d.labels,[{label:'Allowed',data:d.allowed,backgroundColor:v('--success')},{label:'Blocked',data:d.blocked,backgroundColor:v('--danger')}],{scales:{x:{stacked:true},y:{stacked:true,ticks:{precision:0}}}});
+draw('severity','doughnut',d.severity.labels,[{data:d.severity.values,backgroundColor:['#8f1d35','#d1495b','#d99a2b','#5b8def']}]);
+for(const k of ['reports','users'])draw(k,'bar',d[k].labels,[{label:'Attempts',data:d[k].values,backgroundColor:v('--accent')}],{indexAxis:'y',plugins:{legend:{display:false}}});
+</script>
+{% endblock %}

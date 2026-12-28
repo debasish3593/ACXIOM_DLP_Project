@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-theme="{{ current_user.theme if current_user.is_authenticated else 'corporate' }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}SmartDLP | Enterprise Security{% endblock %}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#3268d8;--accent-strong:#2456bd;--accent-soft:#eaf0ff;--page:#f3f6fb;--surface:#fff;--surface-2:#f8faff;--ink:#18243a;--muted:#738097;--line:#e5eaf2;--sidebar:#101d33;--sidebar-hover:#1c3152;--success:#16845b;--warning:#b7791f;--danger:#c23b4a}
+html[data-theme="midnight"]{--accent:#8caeff;--accent-strong:#7198f2;--accent-soft:#243858;--page:#101827;--surface:#172337;--surface-2:#1c2b42;--ink:#eaf0fa;--muted:#a2b0c5;--line:#2a3b54;--sidebar:#0b1423;--sidebar-hover:#1b2b43}
+html[data-theme="forest"]{--accent:#23866a;--accent-strong:#176c53;--accent-soft:#e4f4ee;--page:#f1f7f4;--surface:#fff;--surface-2:#f7fbf8;--ink:#19352c;--muted:#71877e;--line:#dcebe3;--sidebar:#102b25;--sidebar-hover:#1c4438}
+html[data-theme="light"]{--accent:#52647e;--accent-strong:#3d506b;--accent-soft:#edf1f6;--page:#f6f7f9;--surface:#fff;--surface-2:#fafbfc;--ink:#202b3a;--muted:#778294;--line:#e7eaf0;--sidebar:#202b3a;--sidebar-hover:#34465d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:"DM Sans",sans-serif;font-size:14px;transition:background .2s,color .2s}
+h1,h2,h3,h4,h5,.brand{font-family:"Manrope","DM Sans",sans-serif;letter-spacing:-.025em}
+.app-shell{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:78px;z-index:1030;background:var(--sidebar);color:#e7eef9;padding:22px 12px;overflow:hidden;transition:width .24s ease,box-shadow .24s ease;box-shadow:5px 0 24px rgba(10,24,45,.08)}
+.sidebar:hover,.sidebar:focus-within{width:258px;box-shadow:12px 0 32px rgba(10,24,45,.18)}
+.brand-row{height:44px;display:flex;align-items:center;gap:13px;white-space:nowrap;padding:0 9px;margin-bottom:27px}
+.brand-mark{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#72a2ff);display:grid;place-items:center;color:#fff;font-size:19px;font-weight:800}
+.brand-copy,.nav-label,.sidebar-caption,.user-copy{opacity:0;transition:opacity .12s;white-space:nowrap}
+.sidebar:hover .brand-copy,.sidebar:focus-within .brand-copy,.sidebar:hover .nav-label,.sidebar:focus-within .nav-label,.sidebar:hover .sidebar-caption,.sidebar:focus-within .sidebar-caption,.sidebar:hover .user-copy,.sidebar:focus-within .user-copy{opacity:1;transition-delay:.08s}
+.brand-copy{font-weight:800;font-size:16px;line-height:1.1}.brand-copy small{display:block;color:#9eb1cb;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+.sidebar-caption{font-size:10px;text-transform:uppercase;letter-spacing:.13em;color:#8297b5;padding:0 12px;margin:17px 0 8px}
+.nav-link{display:flex;align-items:center;gap:14px;height:46px;margin:4px 0;padding:0 14px;border-radius:11px;color:#c8d4e5;text-decoration:none;white-space:nowrap;transition:background .18s,color .18s,transform .18s}
+.nav-link .nav-icon{width:22px;flex:0 0 22px;text-align:center;font-size:17px}
+.nav-link:hover{background:var(--sidebar-hover);color:#fff;transform:translateX(2px)}
+.nav-link.active{background:linear-gradient(100deg,rgba(86,137,235,.30),rgba(86,137,235,.10));color:#fff;box-shadow:inset 3px 0 #8eb2ff}
+.nav-label{font-weight:600;font-size:13px}
+.sidebar-bottom{position:absolute;bottom:18px;left:12px;right:12px;border-top:1px solid rgba(255,255,255,.12);padding-top:14px}
+.user-chip{display:flex;align-items:center;gap:11px;padding:7px 4px 10px;white-space:nowrap}
+.avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:#314c70;color:#fff;font-weight:800}
+.user-copy{font-size:12px;line-height:1.4}.user-copy span{display:block;color:#9eb1cb;font-size:11px}
+.main-area{margin-left:78px;min-height:100vh;transition:margin-left .24s ease;padding:0 30px 32px}
+.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin-bottom:27px}
+.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);font-weight:700}
+.page-title{font-size:21px;font-weight:800;margin:2px 0 0}
+.top-actions{display:flex;align-items:center;gap:10px}
+.top-pill{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:10px;padding:8px 11px;font-size:12px}
+.content-wrap{max-width:1600px;margin:0 auto}
+.card{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 5px 22px rgba(20,39,70,.045);border-radius:15px}
+.table{color:var(--ink);--bs-table-bg:transparent;--bs-table-color:var(--ink);--bs-table-border-color:var(--line)}
+.table thead th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;border-bottom-width:1px}
+.table td{border-color:var(--line)}
+.muted,.text-muted{color:var(--muted)!important}
+.form-control,.form-select{background:var(--surface);color:var(--ink);border-color:var(--line);border-radius:9px}
+.form-control:focus,.form-select:focus{background:var(--surface);color:var(--ink);border-color:var(--accent);box-shadow:0 0 0 .2rem var(--accent-soft)}
+.btn-primary{background:var(--accent);border-color:var(--accent)}.btn-primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
+.btn-outline-primary{color:var(--accent);border-color:var(--accent)}.btn-outline-primary:hover{background:var(--accent);border-color:var(--accent)}
+.alert{border:0;border-radius:11px}
+@media(min-width:900px){.sidebar:hover~.main-area,.sidebar:focus-within~.main-area{margin-left:258px}}
+@media(max-width:899px){.sidebar{position:relative;width:100%;height:auto;min-height:0;padding:10px 12px;display:flex;align-items:center;overflow:visible}.sidebar:hover,.sidebar:focus-within{width:100%}.brand-row{margin:0 10px 0 0}.sidebar-caption,.sidebar-bottom{display:none}.nav-link{height:40px;padding:0 10px;margin:0 2px}.nav-label,.brand-copy{opacity:1}.main-area{margin-left:0;padding:0 16px 24px}.topbar{height:66px;margin-bottom:20px}}
+@media(max-width:560px){.sidebar{flex-wrap:wrap}.nav-link{flex:1 1 44%;}.topbar{align-items:flex-start;padding-top:12px;height:auto;min-height:76px;gap:8px}.top-actions{flex-wrap:wrap;justify-content:flex-end}.top-pill{padding:6px 8px}}
+</style>
+</head>
+<body>
+<div class="app-shell">
+{% if current_user.is_authenticated %}
+<aside class="sidebar" aria-label="Main navigation">
+  <div class="brand-row"><div class="brand-mark">S</div><div class="brand-copy">SmartDLP<small>Enterprise Security</small></div></div>
+  <div class="sidebar-caption">Workspace</div>
+  {% set endpoint=request.endpoint or '' %}
+  <a class="nav-link {% if endpoint=='dashboard' %}active{% endif %}" href="{{url_for('dashboard')}}"><span class="nav-icon">▦</span><span class="nav-label">Overview</span></a>
+  <a class="nav-link {% if endpoint in ('reports','export_report') %}active{% endif %}" href="{{url_for('reports')}}"><span class="nav-icon">▤</span><span class="nav-label">Reports & Exports</span></a>
+  {% if current_user.role in ('Admin','HR','Finance') %}
+  <a class="nav-link {% if endpoint in ('employees','export_employees') %}active{% endif %}" href="{{url_for('employees')}}"><span class="nav-icon">♙</span><span class="nav-label">Employee & Payroll</span></a>
+  {% endif %}
+  {% if current_user.role=='Admin' %}
+  <a class="nav-link {% if endpoint=='policies' %}active{% endif %}" href="{{url_for('policies')}}"><span class="nav-icon">⚙</span><span class="nav-label">DLP Policies</span></a>
+  {% endif %}
+  <a class="nav-link {% if endpoint in ('endpoints','endpoint_scan') %}active{% endif %}" href="{{url_for('endpoints')}}"><span class="nav-icon">⌘</span><span class="nav-label">Endpoint Security</span></a>
+  {% if current_user.role=='Admin' %}<a class="nav-link {% if endpoint in ('incidents','resolve_incident') %}active{% endif %}" href="{{url_for('incidents')}}"><span class="nav-icon">⚑</span><span class="nav-label">Incident Centre</span></a>{% endif %}
+  {% if current_user.role=='Admin' %}<a class="nav-link {% if endpoint=='audit' %}active{% endif %}" href="{{url_for('audit')}}"><span class="nav-icon">☷</span><span class="nav-label">Audit Trail</span></a>{% endif %}
+  <div class="sidebar-caption">Personal</div>
+  <a class="nav-link {% if endpoint=='settings' %}active{% endif %}" href="{{url_for('settings')}}"><span class="nav-icon">◉</span><span class="nav-label">Appearance</span></a>
+  <div class="sidebar-bottom">
+    <div class="user-chip"><div class="avatar">{{current_user.username[:1]|upper}}</div><div class="user-copy"><b>{{current_user.username}}</b><span>{{current_user.role}} · {{current_user.department}}</span></div></div>
+    <a class="nav-link" href="{{url_for('logout')}}"><span class="nav-icon">↪</span><span class="nav-label">Sign out securely</span></a>
+  </div>
+</aside>
+<main class="main-area">
+  <header class="topbar">
+    <div><div class="eyebrow">SmartDLP / Secure workspace</div><div class="page-title">{% block page_heading %}Security Operations{% endblock %}</div></div>
+    <div class="top-actions"><span class="top-pill">● System workspace</span><a class="top-pill text-decoration-none" href="{{url_for('settings')}}">Theme: {{current_user.theme|title}}</a><div class="avatar">{{current_user.username[:1]|upper}}</div></div>
+  </header>
+{% else %}
+<main class="main-area" style="margin-left:0"><header class="topbar"><div class="brand fw-bold">SmartDLP <span class="muted">/ Enterprise Security</span></div></header>
+{% endif %}
+<div class="content-wrap">
+{% with messages=get_flashed_messages(with_categories=true) %}
+{% for category,message in messages %}<div class="alert alert-{{category}} alert-dismissible fade show" role="alert">{{message}}<button class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}
+{% endwith %}
+{% block content %}{% endblock %}
+</div>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

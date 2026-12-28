@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block page_heading %}Reports & Export Governance{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">Reports & Dashboards</h2>
+    <p class="muted mb-0">Choose how many rows to download. SmartDLP checks every request against your effective user, role and global export policy.</p>
+  </div>
+  <span class="badge text-bg-primary">Policy enforced</span>
+</div>
+
+<div class="alert alert-warning d-flex align-items-start gap-2 mb-4" role="alert">
+  <span class="fw-bold">DLP policy notice:</span>
+  <div>Company policy permits only the row limit assigned to your role or individual account. You may select the number of rows you need, but requests above your permitted limit will be blocked, recorded and raised as a security incident. Do not attempt to bypass this control.</div>
+</div>
+
+<div class="row g-3 mb-4">
+{% for r in reports %}
+  <div class="col-xl-4 col-md-6">
+    <div class="card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="badge text-bg-light border">{{r.category}}</span>
+        <span class="muted small">CSV export</span>
+      </div>
+      <h5 class="fw-bold">{{r.title}}</h5>
+      <p class="muted flex-grow-1">{{r.description}}</p>
+      <div class="small muted mb-2">Access: {{r.roles|join(', ')}}</div>
+      {% set limit = policy_limits.get(r.key, 0) %}
+      <div class="rounded border bg-light p-2 mb-3">
+        <div class="small fw-semibold">Your effective export allowance</div>
+        {% if limit > 0 %}
+          <div class="fw-bold text-primary">Up to {{limit}} rows per export</div>
+          <div class="small text-muted">Role/account policy applies. Exceeding this limit triggers DLP blocking.</div>
+        {% else %}
+          <div class="fw-bold text-danger">No active export policy</div>
+          <div class="small text-muted">Exports will remain blocked until an administrator configures a policy.</div>
+        {% endif %}
+      </div>
+      <form class="export-form" data-title="{{r.title}}" data-limit="{{limit}}" data-total="{{r.data()|length}}" method="post" action="{{url_for('export_report', report_key=r.key)}}">
+        <label class="form-label small fw-semibold" for="row_count_{{r.key}}">Rows to download</label>
+        <input class="form-control mb-2" type="number" id="row_count_{{r.key}}" name="row_count"
+               min="1" max="{{r.data()|length}}" value="{{ [limit, r.data()|length]|min if limit > 0 else 1 }}"
+               required {% if limit <= 0 %}disabled{% endif %}>
+        <div class="small text-muted mb-3">Available rows: {{r.data()|length}} · Maximum permitted: {{limit}}</div>
+        <button class="btn btn-primary w-100" type="submit" {% if limit <= 0 %}disabled{% endif %}>Check policy & download CSV ↓</button>
+      </form>
+    </div>
+  </div>
+{% endfor %}
+</div>
+
+<div class="card p-3">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div>
+      <h5 class="fw-bold mb-1">Recent export activity</h5>
+      <div class="muted small">Allowed and blocked attempts are retained for review.</div>
+    </div>
+    {% if current_user.role=='Admin' %}<a href="{{url_for('audit')}}" class="btn btn-outline-primary btn-sm">Full audit trail</a>{% endif %}
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Time</th><th>User</th><th>Report</th><th>Requested rows</th><th>Decision</th><th>Policy result</th></tr></thead>
+      <tbody>
+      {% for e in recent %}
+        <tr>
+          <td>{{e.created_at.strftime('%d %b %Y %H:%M') if e.created_at else '-'}}</td>
+          <td>{{e.username}} <span class="muted">({{e.role}})</span></td>
+          <td>{{e.report_key}}</td>
+          <td>{{e.requested_records}}</td>
+          <td><span class="badge text-bg-{{'danger' if e.outcome=='BLOCKED' else 'success'}}">{{e.outcome}}</span></td>
+          <td>{{e.reason}}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="muted">No exports attempted yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<dialog id="dlp" class="card p-4" style="max-width:420px">
+ <h5 class="fw-bold">Confirm export</h5><p id="dlpText" style="white-space:pre-line"></p>
+ <p class="small muted">Requests over your limit are blocked and recorded. Confirming does not override policy.</p>
+ <form method="dialog" class="d-flex gap-2 justify-content-end"><button class="btn btn-outline-secondary" value="no">Cancel</button><button class="btn btn-primary" value="yes">Submit request</button></form>
+</dialog>
+<script>
+const dlg=document.getElementById('dlp');let pending;
+document.querySelectorAll('.export-form').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();pending=f;dlg.returnValue='';
+ document.getElementById('dlpText').textContent=`Report: ${f.dataset.title}\nRole: {{current_user.role}}\nRows requested: ${f.row_count.value} of ${f.dataset.total}\nYour limit: ${f.dataset.limit} per export`;dlg.showModal()}));
+dlg.addEventListener('close',()=>{if(dlg.returnValue==='yes')pending.submit()});
+</script>
+{% endblock %}
