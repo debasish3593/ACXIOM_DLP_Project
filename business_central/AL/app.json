@@ -1,0 +1,17 @@
+{
+  "id": "b5e83f8d-4b67-4d8c-93f2-4c74c7e1a201",
+  "name": "SmartDLP ERP Security",
+  "publisher": "Demo Project",
+  "version": "1.0.0.0",
+  "brief": "Illustrative audit extension for SmartDLP",
+  "description": "Demonstration objects for ERP security audit concepts.",
+  "platform": "1.0.0.0",
+  "application": "26.0.0.0",
+  "idRanges": [
+    {
+      "from": 50100,
+      "to": 50120
+    }
+  ],
+  "runtime": "15.0"
+}
